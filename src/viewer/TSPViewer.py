@@ -19,6 +19,7 @@ class TSPViewer:
         self.tour: Optional[List[int]] = None
         self.root: Optional[tk.Tk] = None
         self.canvas: Optional[tk.Canvas] = None
+        self.info_label: Optional[tk.Label] = None
         self.controller = TSPViewerController(viewer=self)  # Initialize controller early
         self.controller.subscribe(ControllerEvent.RESET, lambda data: self.reset())
 
@@ -123,10 +124,25 @@ class TSPViewer:
 
     def set_tour(self, tour: List[int]) -> None:
         self.tour = tour
+        self._update_info()
         self.draw()
+
+    def _update_info(self) -> None:
+        """Update the info label with tour information."""
+        if not self.info_label:
+            return
+        
+        if self.tour:
+            tour_length = self.instance.calculate_tour_length(self.tour)
+            info_text = f"Tour Length: {tour_length:.2f} | Nodes: {len(self.tour)}"
+        else:
+            info_text = f"Nodes: {len(self.instance.nodes)}"
+        
+        self.info_label.config(text=info_text)
 
     def reset(self) -> None:
         self.tour = None
+        self._update_info()
         self.draw()
 
     def show(self) -> None:
@@ -138,6 +154,18 @@ class TSPViewer:
             self.root.state("zoomed")
         except Exception:
             pass
+
+        # Create info panel at top
+        self.info_label = tk.Label(
+            self.root,
+            text=f"Nodes: {len(self.instance.nodes)}",
+            anchor="w",
+            font=("Segoe UI", 10),
+            bg="lightgray",
+            padx=10,
+            pady=5
+        )
+        self.info_label.pack(side=tk.TOP, fill=tk.X)
 
         # Setup controller UI with root (will pack on right side)
         self.controller.root = self.root

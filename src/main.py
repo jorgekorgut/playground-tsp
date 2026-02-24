@@ -5,6 +5,7 @@ Main script demonstrating TSP file parsing and visualization.
 from parser.ParserTSPLIB import ParserTSPLIB
 from tsp.TSPSolver import TSPEvents
 from tsp.TSPSolverBruteForce import TSPSolverBruteForce
+from tsp.TSPSolverNearestNeighbor import TSPSolverNearestNeighbor
 from tsp.TSPInstance import TSPInstance
 from viewer.TSPViewer import TSPViewer
 from parser.TSPFileGenerator import TSPFileGenerator
@@ -23,7 +24,8 @@ if __name__ == "__main__":
     
     viewer = TSPViewer(instance)
     
-    solver = TSPSolverBruteForce(instance)
+    #solver = TSPSolverBruteForce(instance)
+    solver = TSPSolverNearestNeighbor(instance)
 
     viewer.controller.subscribe(ControllerEvent.STEP, lambda data: solver.step())
     viewer.controller.subscribe(ControllerEvent.RESET, lambda data: solver.reset())
